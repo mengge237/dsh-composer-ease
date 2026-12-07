@@ -19,8 +19,8 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 PORT = int(os.environ.get('DSH_TEST_PORT', '3085'))
-DSH_BIN = Path(os.environ.get('DSH_BIN', r'E:/S_Software/D_Dev/node-global/node_modules/@deepseek-ai/dsh/lib/bin.js'))
-NODE = os.environ.get('DSH_NODE', r'E:/Program Files/nodejs/node.exe')
+DSH_BIN = Path(os.environ['DSH_BIN']) if os.environ.get('DSH_BIN') else None
+NODE = os.environ.get('DSH_NODE') or 'node'
 PROFILE = os.environ.get('DSH_PROFILE', 'web')
 LOG = Path(os.environ.get('TEMP', '.')) / 'dsh-pytest-host.log'
 
@@ -34,6 +34,8 @@ def _port_free(port):
 def host():
     if not _port_free(PORT):
         pytest.skip(f'端口 {PORT} 已占用：先停掉旧宿主再跑')
+    if DSH_BIN is None:
+        pytest.skip('未设置 DSH_BIN：指向 @deepseek-ai/dsh/lib/bin.js 再跑')
     if not DSH_BIN.exists():
         pytest.skip(f'找不到宿主 {DSH_BIN}')
     log = open(LOG, 'w', encoding='utf-8')
