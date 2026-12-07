@@ -25,7 +25,8 @@ python -m pytest test_composer_core.py -q   # 只跑行为断言
 |---|---|---|
 | `DSH_TEST_PORT` | 3085 | 测试宿主端口 |
 | `DSH_PROFILE` | web | 用哪个 profile 起宿主 |
-| `DSH_BIN` / `DSH_NODE` | 本机全局安装 | 宿主与 node 的路径 |
+| `DSH_BIN` | 必填 | 指向 `@deepseek-ai/dsh/lib/bin.js`；未设置则跳过全部用例 |
+| `DSH_NODE` | `node` | node 可执行文件 |
 | `DSH_CHROME` | 自动找 | Chromium 可执行文件 |
 | `DSH_PLUGIN` | unknown | 仅作结果文件名标记（on/off） |
 
