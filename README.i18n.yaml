@@ -2,32 +2,29 @@
 # 重新生成：node tools/check-readme-pairing.mjs --write
 sections:
   - slug: "What it is"
-    en: e761be07136e9b40
-    zh: a0f6b16ed54e3525
+    en: 24b16fa541c81996
+    zh: 86a95aaa8481559e
   - slug: "Install"
-    en: c6c81c0fc303f06f
-    zh: d088624ac78b2704
-  - slug: "What it does"
-    en: f2ca4702cef2e5fd
-    zh: 3ef74e908b3f0a81
+    en: 0025656494250226
+    zh: 0779daf954563ed5
+  - slug: "Behaviour"
+    en: be3e162daa5c46df
+    zh: a8280d719f7cacc9
   - slug: "Settings"
-    en: a3e9e2f491e4b3f5
-    zh: e46805a3752f33cc
-  - slug: "Data and privacy"
-    en: 43400815760ac352
+    en: d039fd62b51b7381
+    zh: 23b41cbe762a382f
+  - slug: "Data"
+    en: fa9804b30c3acf7c
     zh: 015cb2dd219ce60d
   - slug: "Feedback"
-    en: 7afb2cb56792c458
-    zh: 7e52666b58557206
-  - slug: "Development and tests"
-    en: c59d6fb5fee62cd1
+    en: d84ffbf35d4ec531
+    zh: cdadda4870b0d722
+  - slug: "Development"
+    en: ede7bcbff84d2051
     zh: 0018cdeec8583cbe
-  - slug: "Boundaries"
-    en: 8517039364386135
-    zh: 3803d2f33cb2b69f
+  - slug: "Known limits"
+    en: 17296ce182450dca
+    zh: ff0db55fda617ae1
   - slug: "Sources and licenses"
-    en: ed050d8e0626c26b
-    zh: be5272adc18de9e9
-  - slug: "许可证"
-    en: d238291972e8d266
-    zh: d238291972e8d266
+    en: 9e80b0214e85096b
+    zh: 46293c50ab8df0ba
