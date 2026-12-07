@@ -10,7 +10,8 @@
     "README.zh.md",
     "README.i18n.yaml",
     "THIRD-PARTY.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "dsh.plugin.json"
   ],
   "dsh": {
     "compatibility": {

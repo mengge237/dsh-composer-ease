@@ -58,7 +58,8 @@ ok('许可证原文照录：MIT 文本按版权人各一份，CC0 有声明', ()
 
 ok('逐字搬来的代码必须带出处头（仓库 + commit + 改了什么）', () => {
   const fuzzy = read('lib/fuzzy.js')
-  assert.match(fuzzy, /microsoft\/vscode/, 'fuzzy.js 要写明取自 microsoft/vscode')
+  assert.match(fuzzy, /Copyright \(c\) Microsoft Corporation/, 'fuzzy.js 要保留上游版权头（MIT 义务）')
+  assert.match(fuzzy, /THIRD-PARTY\.md/, 'fuzzy.js 要指向 THIRD-PARTY.md 里的出处登记')
   assert.match(fuzzy, /0b4e063/, 'fuzzy.js 要钉 commit')
   assert.match(fuzzy, /只做两处改动|去掉 TypeScript 类型注解/, 'fuzzy.js 要写明改了什么（MIT 要求标注改动）')
   assert.match(fuzzy, /THIRD-PARTY\.md/, 'fuzzy.js 要指回许可证原文')

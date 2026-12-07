@@ -1,0 +1,9 @@
+{
+  "id": "mengge237/dsh-composer-ease",
+  "version": "1.0.0",
+  "main": "./lib/index.js",
+  "description": "给 DSH Web 输入框补上成对符号、选中包一层与词/片段补全：打字时自动配对并跳过已有闭符，Ctrl+Space 出候选，全角括号按半角落字。",
+  "engines": { "dsh": ">=0.0.1" },
+  "contributes": { "tools": [], "skills": [] },
+  "client": { "main": "./lib/client.js" }
+}
