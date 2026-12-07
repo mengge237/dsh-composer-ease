@@ -82,3 +82,7 @@ Measured limits (multiline wrapping, IME behaviour, insertion boundaries) are li
 ## Sources and licenses
 
 MIT. Data and algorithms borrowed from other open-source projects are registered with commit and licence in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
