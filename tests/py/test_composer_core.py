@@ -29,7 +29,6 @@ def test_quote_pairs(page):
     assert composer_text(page) == '""'
 
 
-@pytest.mark.xfail(reason='夹具上仍落成空段落；手工探针（同 build）通过，差异待查')
 def test_fullwidth_bracket_turns_halfwidth(page):
     clear_composer(page)
     type_text(page, '（')
