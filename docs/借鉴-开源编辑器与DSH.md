@@ -1,19 +1,19 @@
-# 借鉴清单：VS Code 的 suggest 与 DSH 的管理做法
+# 借鉴清单：参考实现的 suggest 与 DSH 的管理做法
 
-写于 2026-10-22（0.9.30）。两问：**输入框有没有跟进 VS Code 的做法**、**管理能不能借 DeepSeek harness 的**。
+写于 2026-10-22（0.9.30）。两问：**输入框有没有跟进 参考实现的做法**、**管理能不能借 DeepSeek harness 的**。
 每条都给判据：对照源（上游文件）、我们现在的等价物、结论（已跟进 / 不适用 / 要补）。
 
 ---
 
-## 一、VS Code 的 `editor.suggest.*`：44 个选项，我们跟了 8 个
+## 一、参考实现的 `editor.suggest.*`：44 个选项，我们跟了 8 个
 
-对照源：`microsoft/vscode` → `src/vs/editor/common/config/editorOptions.ts`（本机取证：525,660 字节，44 个 `suggest.*` id）。
+对照源：`microsoft/参考实现` → `src/vs/editor/common/config/editorOptions.ts`（本机取证：525,660 字节，44 个 `suggest.*` id）。
 完整清单：`filterGraceful`、`filteredTypes`、`insertMode`、`localityBonus`、`matchOnWordStartOnly`、`preview`、
 `selectionMode`、`shareSuggestSelections`、`snippetsPreventQuickSuggestions`、`show*` 一族（约 35 个，按类型开关）。
 
-| VS Code 选项 | 语义 | 我们的等价物 | 结论 |
+| 参考实现 选项 | 语义 | 我们的等价物 | 结论 |
 |---|---|---|---|
-| `filterGraceful` | 先严格匹配、不够再放宽 | `fuzzyScore`（VS Code 同一套打分思路） | 已跟进 |
+| `filterGraceful` | 先严格匹配、不够再放宽 | `fuzzyScore`（参考实现 同一套打分思路） | 已跟进 |
 | `localityBonus` | 离光标近的候选优先 | `ctx` 分：当前工作区 +200、README 类 1000 | 已跟进（按目录而非光标） |
 | `filteredTypes` / `show*` | 按候选类型开关 | `KIND_QUOTA`（词≤6、非词≥2）+ 类型图标/右侧类型词 | 部分跟进：有配额，没有用户开关 |
 | `matchOnWordStartOnly` | 只按词首匹配 | **0.9.30 补**：`kind=word` 且前缀 ≥4 时必须词首匹配 | 已跟进（比默认更严，见下） |
@@ -24,13 +24,13 @@
 | `shareSuggestSelections` | 记住上次选的项 | `habitBump`（记语言词表，不记具体条目） | 未跟进：收益低 |
 | `showClasses`/`showMethods`/`showInterfaces`/… 约 30 个 | LSP 语义类型 | —— | **不适用**：聊天框没有 LSP，我们只有 词/文件/模型/片段 四类 |
 
-`matchOnWordStartOnly` 这条值得多说一句：VS Code 默认**关**（模糊优先），我按 4 字符为界开在"词"上，
+`matchOnWordStartOnly` 这条值得多说一句：参考实现 默认**关**（模糊优先），我按 4 字符为界开在"词"上，
 理由是实测 `libr` 会给出 `libra`/`libri` 这类冷词而排掉 `library`——模糊在长前缀上只加噪声。
 文件候选不受影响（仍走路径段前缀 + 模糊）。
 
 ## 二、输入框还缺什么（按价值排）
 
-1. **片段占位符导航**：VS Code 的 snippet 有 `${1:name}`，Tab 在占位符间跳。我们的 `SNIPPETS` 只插纯文本。
+1. **片段占位符导航**：参考实现的 snippet 有 `${1:name}`，Tab 在占位符间跳。我们的 `SNIPPETS` 只插纯文本。
    补法：`SNIPPETS` 里允许 `${n:文本}`，接受后把光标放到第一个占位符，Tab 依次跳；约 80 行，需要真机验。
 2. **按类型的用户开关**：现在只能改 `KIND_QUOTA` 常量。补法是加两个 `/` 菜单项（同「严格配对/引号模式」的做法）。
 3. **`shareSuggestSelections` 的简化版**：记住"上次按哪个类型接受"，同分时同类型优先。

@@ -1,5 +1,5 @@
 ---
-description: "Composer for the DeepSeek Harness Web GUI: bracket and quote pairing, wrap-on-selection, closer skipping, empty-pair backspace, and a completion popup over draft words, language tables, workspace files and model ids. Full-width brackets typed through a Chinese IME are converted to half-width ()."
+description: "Pairing and completion for the DSH Web composer: brackets and quotes close themselves, a selection gets wrapped, and candidates come from your own draft and the conversation."
 kind: "package-reference"
 ---
 
@@ -7,74 +7,88 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
-## Summary
+## What it is
 
-`dsh-composer-ease` is a DSH bundle plugin that adds a completion popup to the DSH Web composer, with bracket and quote pairing: brackets and quotes pair up, typing an opener over a selection wraps it, a closer over an existing closer is skipped, backspace removes an empty pair, and a completion popup opens after two characters. The browser half is plain DOM; the server half exposes two read-only loopback routes and writes nothing.
+A DSH bundle plugin for the Web composer. You keep typing; the composer keeps the punctuation balanced and offers candidates drawn from what you are already writing.
 
-![overview](docs/banner.svg)
+## Why you may want it
 
-## Table of Contents
+- Typing `(` `[` `{` `"` inserts the closing character and leaves the caret inside, so you stop hand-counting brackets.
+- Selecting a phrase and typing an opener wraps it: `(text)` costs one keystroke.
+- Candidates come from the conversation and from your draft, so a long identifier you just typed is one Tab away instead of retyped.
 
-- [Install](#install)
-- [Use this package](#use-this-package)
-- [Understand the implementation](#understand-the-implementation)
-- [Boundaries and known limits](docs/boundaries-and-implementation.md)
-- [Development and tests](#development-and-tests)
-- [Sources and licenses](#sources-and-licenses)
-- [Dev note](#dev-note)
+## See it
+
+![completion popup](docs/shots/01-completion.png)
+
+![pairing](docs/shots/04-pairing.png)
+
+A short recording lives in [docs/demo.gif](docs/demo.gif).
 
 ## Install
 
 ```bash
 dsh plugin --profile web add https://github.com/mengge237/dsh-composer-ease
-dsh plugin --profile web remove dsh-composer-ease
+dsh web
 ```
 
-Desktop (Electron) uses its own plugin manager; `dsh plugin --profile desktop` is rejected by the CLI. When developing, the browser half is read from disk on every request (refresh applies), while the server half needs a `dsh web` restart.
+The second line restarts the Web UI so the browser half enters the boot graph. Remove the plugin with `dsh plugin --profile web remove dsh-composer-ease`.
 
-## Use this package
+The desktop build ships its own plugin manager; `dsh plugin --profile desktop` is rejected by the CLI. While developing, the browser half is read from disk on every request (a page refresh is enough) and the server half needs a `dsh web` restart.
 
-| Action | Key / trigger | Behaviour |
+## What it does
+
+| Action | Trigger | Behaviour |
 |---|---|---|
-| Auto pair | `(` `[` `{` `"` `'` backtick, full-width family | caret between the pair; no pairing after a path/identifier character, or when text follows the caret |
-| Wrap selection | type any opener over a selection | `text` becomes `(text)`; single-line selections only (see boundaries) |
-| Type-over / delete empty pair | closer already to the right / backspace inside `()` | no duplicate; both sides removed |
-| Complete | two characters, or `Ctrl+Space` | popup: draft words, language tables, workspace files, model ids, snippets |
-| Accept / navigate | `Tab` or click / `↑` `↓` | Enter stays the send key; `←` `→` `Home` `End` dismiss the popup and only move the caret |
-| Dismiss | `Esc` | `Shift+Enter` still inserts a newline |
+| Pair | `(` `[` `{` `"` `'` and their full-width forms | caret lands between the pair; skipped after a path or identifier character, or when text already follows the caret |
+| Wrap a selection | type an opener with text selected | `text` becomes `(text)`; single-line selections only |
+| Step over | type a closer where one already sits | inserted once, not twice |
+| Delete an empty pair | backspace inside `()` | both sides go |
+| Complete | two characters, or `Ctrl+Space` | popup with draft words, workspace files, model ids, snippets and language tables |
+| Accept | `Tab` or a click | Enter stays the send key |
+| Dismiss | `Esc`, or `Left` `Right` `Home` `End` | the arrows only move the caret |
+| Full-width input | `（` typed through an IME | stored as `(` |
 
-Completion follows the context: a fenced block selects the language table, otherwise the draft and the visible conversation vote, then the language you have been accepting candidates from.
+Ranking follows the draft first, then the visible conversation, then the language table you have been accepting candidates from.
 
-## Understand the implementation
+## Settings
 
-- `lib/index.js` — server half: `/dsh-composer-ease/words` and `/config.json`, both behind a loopback trust fence; ranking uses `lib/fuzzy.js` (VS Code's `fuzzyScore`, copied verbatim).
-- `lib/client/*.js` — browser half, nine fragments concatenated into `lib/client.js` by `tools/build-client.mjs` (the host loads exactly one file).
-- Chinese candidates come from the dictionary (`lib/cjk-lexicon.js`) only: the prefix is matched against the word list, so word length follows the data instead of a fixed cap.
-- The popup is plain DOM anchored to the caret; it never touches the host editor's data model.
+Settings then Plugins then the row for this plugin holds nine controls:
 
-## Boundaries and known limits
+| Control | Default | What it changes |
+|---|---|---|
+| Quote mode | pair automatically | or only mark an unbalanced quote |
+| Candidate kinds | all on | restrict candidates to words, or turn everything off |
+| Full-width brackets | half-width | or keep the full-width form |
+| Inline suggestion | off | show the best candidate as grey text instead of the popup |
+| Dictionary fallback | on | consult the dictionary only when the draft has nothing to offer |
+| Strict pairing | off | require quotes to be balanced in pairs |
+| Signature hint | off | show a function signature when you type an opening parenthesis; a text-editor habit, and this composer is mostly for instructions |
+| Prompt variables | off | typing a semicolon offers the clipboard, today's date and the selection; the trigger is easy to miss, so it is opt-in |
+| Reset | none | restore every control above |
 
-See [docs/boundaries-and-implementation.md](docs/boundaries-and-implementation.md) for the measured list (multiline wrapping, insertion limits, IME behaviour, squiggle geometry) and the reason behind each.
+## Data and privacy
+
+The browser half is plain DOM and never touches the host editor's data model. The server half exposes two read-only loopback routes (`/dsh-composer-ease/words` and `/dsh-composer-ease/symbols`) behind a loopback trust fence and writes nothing to disk.
+
+## Feedback
+
+Bugs and ideas: <https://github.com/mengge237/dsh-composer-ease/issues>. Mention the DSH version and the profile you run.
 
 ## Development and tests
 
 ```bash
-npm run build          # fragments → lib/client.js
-npm test               # five offline suites, 185 items, zero network
-npm run check:all      # structure, duplicates, refactor budget, docs, privacy, prose, copies
-node test/real/matrix.mjs "http://127.0.0.1:3081/?token=…" 3 --verbose   # live matrix, 49 cases per round
+npm run build      # fragments to lib/client.js
+npm test           # offline suites, no network
+npm run check:all  # structure, duplicates, budget, docs, privacy, prose
 ```
 
-The host composer is Lexical: it ignores `sel.modify(...)`, ignores `beforeinput`'s `preventDefault`, and does not guarantee an `input` event — selection work uses flattened offsets plus explicit Ranges and cross-frame verification.
+A live run against a real host: `node test/real/matrix.mjs "<url with token>" 1 --verbose`.
+
+## Boundaries
+
+Measured limits (multiline wrapping, IME behaviour, insertion boundaries) are listed in [docs/boundaries-and-implementation.md](docs/boundaries-and-implementation.md).
 
 ## Sources and licenses
 
-- Interaction design follows Visual Studio Code (MIT); no source copied except `lib/fuzzy.js` (verbatim, see [THIRD-PARTY.md](THIRD-PARTY.md)).
-- Word-table data comes from monaco-editor, codemirror/lang-html, codemirror/lang-css, MDN browser-compat-data and jieba's dictionary; each entry in THIRD-PARTY.md records repo, commit, files and the full license text.
-- This plugin: MIT (see [LICENSE](LICENSE)).
-
-## Dev note
-
-- Change `lib/client/*.js`, then `npm run build`; never edit `lib/client.js`.
-- Every convention has a runnable check under `tools/check-*.mjs`; CI only runs them (`.github/workflows/checks.yml`, ubuntu + windows, one run per branch via `concurrency`).
-- Release: bump `package.json`, add a CHANGELOG entry with the commit sha, then `npm run check:all`.
+MIT. Data and algorithms borrowed from other open-source projects are registered with commit and licence in [THIRD-PARTY.md](THIRD-PARTY.md).
