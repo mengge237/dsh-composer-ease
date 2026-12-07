@@ -1,5 +1,5 @@
 ---
-description: "给 DSH Web 输入框补上配对与补全：括号引号自动成对、选中即包一层，候选取自你正在写的草稿与对话，而不是一张固定清单。"
+description: "给 DSH Web 输入框补上配对与补全：括号引号自动成对、选中即包一层，候选取自你正在写的草稿与对话。"
 kind: "package-reference"
 ---
 
@@ -9,30 +9,20 @@ kind: "package-reference"
 
 ## 这是什么
 
-一个给 DSH Web 输入框用的插件。你只管打字，标点由输入框自己配平，候选从你正在写的内容里取。
+补上 DSH Web 输入框缺的那一段：标点自己配平，候选来自你正在写的内容。
 
-## 你可能需要它的理由
-
-- 打 `(` `[` `{` `"` 时会自动补上右半边并把光标放进去，不用再数括号。
-- 选中一段文字再打左符号就整段包住：`(文字)` 只要一个键。
-- 候选来自对话与草稿，刚打过的长标识符按一下 Tab 就回来，不用重打。
-
-## 效果
-
-![补全弹层](docs/shots/01-completion.png)
-
-![配对](docs/shots/04-pairing.png)
-
-一小段录屏在 [docs/demo.gif](docs/demo.gif)。
+- 括号引号自动成对、光标落在中间；选中一段再打左符号就整段包住；光标后已有闭符时只落一个。
+- 打满两个字或按 `Ctrl+Space` 出候选：草稿词、工作区文件、模型 id、片段与语言词表。
+- 输入法打出的全角括号落成半角，一句话里不会 `（` 与 `(` 混着用。
 
 ## 安装
 
 ```bash
-dsh plugin --profile web add https://github.com/mengge237/dsh-composer-ease
+dsh plugin --profile web add "github:mengge237/dsh-composer-ease#main"
 dsh web
 ```
 
-第二行会重启 Web UI，浏览器侧那半边才进 boot 图。卸载用 `dsh plugin --profile web remove dsh-composer-ease`。
+第二行重启 Web UI，浏览器侧那半边才进 boot 图。卸载用 `dsh plugin --profile web remove dsh-composer-ease`。
 
 桌面版有自己的插件管理入口，`dsh plugin --profile desktop` 会被 CLI 拒绝。开发时浏览器半边每次请求都从盘上读（刷新页面即可生效），服务端半边要重启 `dsh web`。
 
@@ -80,7 +70,7 @@ dsh web
 ```bash
 npm run build      # 片段拼成 lib/client.js
 npm test           # 离线套件，不联网
-npm run check:all  # 结构、重复、预算、文档、隐私、散文
+npm run check:all  # 结构、重复、预算、文档、隐私、散文、提交信息
 ```
 
 对着真宿主跑：`node test/real/matrix.mjs "<带 token 的地址>" 1 --verbose`。

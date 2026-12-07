@@ -2,17 +2,11 @@
 # 重新生成：node tools/check-readme-pairing.mjs --write
 sections:
   - slug: "What it is"
-    en: 4550d42b8432d677
-    zh: 52e782c57262b698
-  - slug: "Why you may want it"
-    en: 289ce436914fc872
-    zh: 00ff1f05a0993739
-  - slug: "See it"
-    en: 9d16396729b3815a
-    zh: 4241ff49cab21f48
+    en: e761be07136e9b40
+    zh: a0f6b16ed54e3525
   - slug: "Install"
-    en: b15e3d93b36bff3d
-    zh: ccbfb109ffe7d272
+    en: c6c81c0fc303f06f
+    zh: d088624ac78b2704
   - slug: "What it does"
     en: f2ca4702cef2e5fd
     zh: 3ef74e908b3f0a81
@@ -26,8 +20,8 @@ sections:
     en: 7afb2cb56792c458
     zh: 7e52666b58557206
   - slug: "Development and tests"
-    en: 88dc68ab6891f4d8
-    zh: 415a698dcd2764de
+    en: c59d6fb5fee62cd1
+    zh: 0018cdeec8583cbe
   - slug: "Boundaries"
     en: 8517039364386135
     zh: 3803d2f33cb2b69f

@@ -1,5 +1,5 @@
 ---
-description: "Pairing and completion for the DSH Web composer: brackets and quotes close themselves, a selection gets wrapped, and candidates come from your own draft and the conversation."
+description: "Adds pairing and completion to the DSH Web composer: brackets and quotes close themselves, a selection gets wrapped, candidates come from your own draft and the conversation."
 kind: "package-reference"
 ---
 
@@ -9,30 +9,20 @@ English | [中文](README.zh.md)
 
 ## What it is
 
-A DSH bundle plugin for the Web composer. You keep typing; the composer keeps the punctuation balanced and offers candidates drawn from what you are already writing.
+Fills in the part the DSH Web composer leaves out: punctuation that closes itself and candidates that come from what you are writing.
 
-## Why you may want it
-
-- Typing `(` `[` `{` `"` inserts the closing character and leaves the caret inside, so you stop hand-counting brackets.
-- Selecting a phrase and typing an opener wraps it: `(text)` costs one keystroke.
-- Candidates come from the conversation and from your draft, so a long identifier you just typed is one Tab away instead of retyped.
-
-## See it
-
-![completion popup](docs/shots/01-completion.png)
-
-![pairing](docs/shots/04-pairing.png)
-
-A short recording lives in [docs/demo.gif](docs/demo.gif).
+- Brackets and quotes pair up, and the caret lands inside; a selection gets wrapped by typing an opener; a closer already in front is stepped over.
+- Two characters in, or `Ctrl+Space`, opens a candidate popup: draft words, workspace files, model ids, snippets, language tables.
+- Typing a full-width bracket through an IME stores the half-width form, so `（` and `(` never mix in one sentence.
 
 ## Install
 
 ```bash
-dsh plugin --profile web add https://github.com/mengge237/dsh-composer-ease
+dsh plugin --profile web add "github:mengge237/dsh-composer-ease#main"
 dsh web
 ```
 
-The second line restarts the Web UI so the browser half enters the boot graph. Remove the plugin with `dsh plugin --profile web remove dsh-composer-ease`.
+The second line restarts the Web UI so the browser half enters the boot graph. Remove it with `dsh plugin --profile web remove dsh-composer-ease`.
 
 The desktop build ships its own plugin manager; `dsh plugin --profile desktop` is rejected by the CLI. While developing, the browser half is read from disk on every request (a page refresh is enough) and the server half needs a `dsh web` restart.
 
@@ -80,7 +70,7 @@ Bugs and ideas: <https://github.com/mengge237/dsh-composer-ease/issues>. Mention
 ```bash
 npm run build      # fragments to lib/client.js
 npm test           # offline suites, no network
-npm run check:all  # structure, duplicates, budget, docs, privacy, prose
+npm run check:all  # structure, duplicates, budget, docs, privacy, prose, commit messages
 ```
 
 A live run against a real host: `node test/real/matrix.mjs "<url with token>" 1 --verbose`.
