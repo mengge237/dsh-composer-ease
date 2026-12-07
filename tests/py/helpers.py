@@ -35,9 +35,12 @@ def focus_composer(page, sel=SEL):
 
 def clear_composer(page, sel=SEL):
     focus_composer(page, sel)
-    page.keyboard.press('Control+a')
-    page.keyboard.press('Backspace')
-    page.wait_for_timeout(200)
+    # 已经是空的就别按 Ctrl+A/Backspace：Lexical 被清空后会走一次重排，
+    # 紧接着用 CDP 插入全角字符会落成一个空段落（实测）。
+    if composer_text(page, sel):
+        page.keyboard.press('Control+a')
+        page.keyboard.press('Backspace')
+        page.wait_for_timeout(250)
 
 
 def composer_text(page, sel=SEL):
