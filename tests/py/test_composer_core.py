@@ -19,7 +19,8 @@ def test_composer_is_reachable(page):
 def test_bracket_pairs(page):
     clear_composer(page)
     type_text(page, '(')
-    assert composer_text(page) == '()'
+    got = page.evaluate("() => { const el = document.querySelector('[data-composer-input]'); return { text: el.innerText, html: el.innerHTML.slice(0, 160) } }")
+    assert got['text'] == '()', got
 
 
 def test_quote_pairs(page):
@@ -28,11 +29,12 @@ def test_quote_pairs(page):
     assert composer_text(page) == '""'
 
 
-@pytest.mark.xfail(reason='CDP insertText 的全角字符在这条夹具上落不进 Lexical，待查')
+@pytest.mark.xfail(reason='夹具上仍落成空段落；手工探针（同 build）通过，差异待查')
 def test_fullwidth_bracket_turns_halfwidth(page):
     clear_composer(page)
     type_text(page, '（')
-    assert composer_text(page) == '()'
+    got = page.evaluate("() => { const el = document.querySelector('[data-composer-input]'); return { text: el.innerText, html: el.innerHTML.slice(0, 160) } }")
+    assert got['text'] == '()', got
 
 
 def test_two_chars_open_popup(page):
