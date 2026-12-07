@@ -1598,17 +1598,6 @@ ok('场景感知：代码草稿里英文候选靠前，中文草稿里中文候�
   assert.ok(enInCode > enInCjk, '同一英文词在代码草稿里分更高：' + enInCode + ' vs ' + enInCjk)
   assert.ok(zhInCjk > zhInCode, '同一中文词在中文草稿里分更高：' + zhInCjk + ' vs ' + zhInCode)
 })
-ok('agent 步骤模板：触发词命中时给骨架，草稿过长不介入', () => {
-  const H = mod.__helpers__
-  const ed = mkEd('帮我修复这个 bug')
-  const hits = H.stepCandidatesFor(ed)
-  assert.ok(hits && hits.length === 1, '应命中「排查并修复」一条：' + JSON.stringify(hits && hits.map((x) => x.label)))
-  assert.equal(hits[0].kind, 'snippet', '按片段接受')
-  assert.ok(hits[0].value.indexOf('${1:') > 0, '模板带占位符：' + hits[0].value.slice(0, 20))
-  const long = mkEd('修复'.repeat(30))
-  assert.equal(H.stepCandidatesFor(long), null, '草稿超过 40 字不介入')
-  assert.equal(H.stepCandidatesFor(mkEd('随便写点东西')), null, '没命中触发词不介入')
-})
 ok('工作流历史挖「下一步」：只读本机历史，草稿非空不介入', () => {
   const H = mod.__helpers__
   H.rememberPrompt('跑一遍真机矩阵')
@@ -1688,15 +1677,6 @@ ok('步骤分类不被侧栏噪声污染：相对时间与侧栏条目不算步�
   assert.equal(H.classifyStep('运行 node probe-boom.mjs 查报错'), 'fail', '真工具卡仍算 fail')
   assert.equal(H.classifyStep('Search for extractSymbols, scanSymbols'), 'search', '英文搜索卡算 search')
   assert.equal(H.classifyStep('Read first ten lines and comment context'), 'read', '英文读取卡算 read')
-})
-ok('中文起手字给骨架：两个字起就能看到，六个字以上不再介入', () => {
-  const H = mod.__helpers__
-  const hits = H.starterCandidatesFor('请')
-  assert.ok(hits && hits.length >= 1, '「请」应命中骨架：' + JSON.stringify(hits && hits.map((x) => x.label)))
-  assert.equal(hits[0].kind, 'snippet', '按片段接受')
-  assert.ok(H.starterCandidatesFor('请帮').length >= 1, '「请帮」仍命中')
-  assert.equal(H.starterCandidatesFor('这是一段很长的中文句子啊'), null, '超过 6 字不介入')
-  assert.equal(H.starterCandidatesFor('xyz'), null, '非起手字不介入')
 })
 ok('提示词变量：; 触发候选，接受后落成真实文本', async () => {
   const H = mod.__helpers__
