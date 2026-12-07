@@ -982,7 +982,15 @@ await okAsync('语言水印：对话里是 Java 时，右下角压一块写着 j
   assert.match(wm.style.cssText, /pointer-events:none/, '水印不许吃点击')
   assert.equal(wm.attrs['aria-hidden'], 'true', '装饰元素不进无障碍树')
   assert.equal(p.children.filter((c) => c.attrs && c.attrs['data-dsh-cp-head']).length, 0, '顶部说明行必须已经删掉')
-  assert.match(fetchCalls.filter((u) => u.indexOf('/words') >= 0).pop(), /lang=java/, '推断出的语言要带给服务端：' + fetchCalls.filter((u) => u.indexOf('/words') >= 0).pop())
+  // 语言推断与请求可能不在同一拍：轮询到带 lang=java 的那次，别拿紧跟 tick 的一瞬间下结论
+  let langUrl = ''
+  for (let i = 0; i < 30; i++) {
+    const list = fetchCalls.filter((u) => u.indexOf('/words') >= 0)
+    langUrl = list.filter((u) => /lang=java/.test(u)).pop() || ''
+    if (langUrl) break
+    await tick()
+  }
+  assert.ok(langUrl, '推断出的语言要带给服务端：' + fetchCalls.filter((u) => u.indexOf('/words') >= 0).pop())
   assert.equal(rowsOf(p).length >= 1, true, '水印不能挤掉候选行：' + rowsOf(p).length)
   conv.text = ''
   mod.__helpers__.contextReset()
