@@ -46,7 +46,7 @@
     "sync:host": "node tools/sync-host.mjs",
     "check:host": "node tools/sync-host.mjs --check",
     "check:docs": "node tools/check-docs.mjs",
-    "check:all": "npm run check && npm run check:docs && npm run check:readme && npm run check:entry && npm run check:privacy && npm run check:prose && npm run check:copies && npm run build -- --check && npm run check:real",
+    "check:all": "npm run check && npm run check:docs && npm run check:readme && npm run check:entry && npm run check:privacy && npm run check:prose && npm run check:flavor && npm run check:copies && npm run build -- --check && npm run check:real",
     "record:demo": "node tools/record-demo.mjs",
     "check:copies": "node tools/copies.mjs --check",
     "sync:copies": "node tools/copies.mjs --sync",
@@ -57,7 +57,8 @@
     "check:readme": "node tools/check-readme-pairing.mjs",
     "test:real": "node tools/real-run.mjs",
     "check:entry": "node tools/check-entry-sync.mjs",
-    "check:real": "node tools/check-real-stale.mjs"
+    "check:real": "node tools/check-real-stale.mjs",
+    "check:flavor": "node tools/check-flavor.mjs"
   },
   "license": "MIT",
   "engines": {
