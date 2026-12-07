@@ -1,5 +1,5 @@
 ---
-description: "Adds pairing and completion to the DSH Web composer: brackets and quotes close themselves, a selection gets wrapped, candidates come from your own draft and the conversation."
+description: "Pairing and completion for the DSH Web composer: brackets and quotes close themselves, a selection gets wrapped, and candidates come from the draft, the conversation, workspace files and language tables."
 kind: "package-reference"
 ---
 
@@ -9,11 +9,7 @@ English | [中文](README.zh.md)
 
 ## What it is
 
-Fills in the part the DSH Web composer leaves out: punctuation that closes itself and candidates that come from what you are writing.
-
-- Brackets and quotes pair up, and the caret lands inside; a selection gets wrapped by typing an opener; a closer already in front is stepped over.
-- Two characters in, or `Ctrl+Space`, opens a candidate popup: draft words, workspace files, model ids, snippets, language tables.
-- Typing a full-width bracket through an IME stores the half-width form, so `（` and `(` never mix in one sentence.
+A plugin for the DSH Web composer. It pairs brackets and quotes as you type, wraps a selection when you type an opener, and opens a candidate popup drawn from the draft, the conversation, workspace files and language tables.
 
 ## Install
 
@@ -22,50 +18,50 @@ dsh plugin --profile web add "github:mengge237/dsh-composer-ease#main"
 dsh web
 ```
 
-The second line restarts the Web UI so the browser half enters the boot graph. Remove it with `dsh plugin --profile web remove dsh-composer-ease`.
+The second line restarts the Web UI so the browser half enters the boot graph. Remove the plugin with `dsh plugin --profile web remove dsh-composer-ease`.
 
-The desktop build ships its own plugin manager; `dsh plugin --profile desktop` is rejected by the CLI. While developing, the browser half is read from disk on every request (a page refresh is enough) and the server half needs a `dsh web` restart.
+The desktop build has its own plugin manager and rejects `--profile desktop` in the CLI. While developing, the browser half is read from disk on every request, so a page refresh applies it; the server half needs a `dsh web` restart.
 
-## What it does
+## Behaviour
 
-| Action | Trigger | Behaviour |
+| Action | Trigger | Result |
 |---|---|---|
-| Pair | `(` `[` `{` `"` `'` and their full-width forms | caret lands between the pair; skipped after a path or identifier character, or when text already follows the caret |
-| Wrap a selection | type an opener with text selected | `text` becomes `(text)`; single-line selections only |
-| Step over | type a closer where one already sits | inserted once, not twice |
-| Delete an empty pair | backspace inside `()` | both sides go |
-| Complete | two characters, or `Ctrl+Space` | popup with draft words, workspace files, model ids, snippets and language tables |
-| Accept | `Tab` or a click | Enter stays the send key |
-| Dismiss | `Esc`, or `Left` `Right` `Home` `End` | the arrows only move the caret |
+| Pair | `(` `[` `{` `"` `'`, and their full-width forms | the closer is inserted and the caret stays between the two characters; skipped after a path or identifier character, or when text already follows the caret |
+| Wrap | typing an opener with text selected | the selection is enclosed, single line only |
+| Step over | typing a closer where one already sits | inserted once |
+| Delete a pair | backspace inside `()` | both characters are removed |
+| Complete | two characters, or `Ctrl+Space` | popup with draft words, conversation words, workspace files, model ids, snippets, language tables |
+| Accept | `Tab` or click | Enter remains the send key |
+| Dismiss | `Esc`, `Left` `Right` `Home` `End` | the arrow keys only move the caret |
 | Full-width input | `（` typed through an IME | stored as `(` |
 
-Ranking follows the draft first, then the visible conversation, then the language table you have been accepting candidates from.
+Ranking order: the draft first, then the conversation, then the language table you have been accepting candidates from.
 
 ## Settings
 
-Settings then Plugins then the row for this plugin holds nine controls:
+Settings, Plugins, then the row for this plugin. Nine controls:
 
-| Control | Default | What it changes |
+| Control | Default | Effect |
 |---|---|---|
-| Quote mode | pair automatically | or only mark an unbalanced quote |
-| Candidate kinds | all on | restrict candidates to words, or turn everything off |
+| Quote mode | pair automatically | or mark an unbalanced quote instead of pairing |
+| Candidate kinds | all on | restrict candidates to words, or turn all of them off |
 | Full-width brackets | half-width | or keep the full-width form |
 | Inline suggestion | off | show the best candidate as grey text instead of the popup |
-| Dictionary fallback | on | consult the dictionary only when the draft has nothing to offer |
+| Dictionary fallback | on | consult the dictionary only when the draft has no candidates |
 | Strict pairing | off | require quotes to be balanced in pairs |
-| Signature hint | off | show a function signature when you type an opening parenthesis; a text-editor habit, and this composer is mostly for instructions |
-| Prompt variables | off | typing a semicolon offers the clipboard, today's date and the selection; the trigger is easy to miss, so it is opt-in |
-| Reset | none | restore every control above |
+| Signature hint | off | show a function signature after typing an opening parenthesis |
+| Prompt variables | off | typing a semicolon offers the clipboard, today's date and the selection |
+| Reset | none | restore all of the above |
 
-## Data and privacy
+## Data
 
-The browser half is plain DOM and never touches the host editor's data model. The server half exposes two read-only loopback routes (`/dsh-composer-ease/words` and `/dsh-composer-ease/symbols`) behind a loopback trust fence and writes nothing to disk.
+The browser half is plain DOM and does not touch the host editor's data model. The server half exposes two read-only loopback routes (`/dsh-composer-ease/words` and `/dsh-composer-ease/symbols`) behind a loopback trust fence, and writes nothing to disk.
 
 ## Feedback
 
-Bugs and ideas: <https://github.com/mengge237/dsh-composer-ease/issues>. Mention the DSH version and the profile you run.
+Open an issue at <https://github.com/mengge237/dsh-composer-ease/issues> with the DSH version and the profile you run.
 
-## Development and tests
+## Development
 
 ```bash
 npm run build      # fragments to lib/client.js
@@ -73,16 +69,12 @@ npm test           # offline suites, no network
 npm run check:all  # structure, duplicates, budget, docs, privacy, prose, commit messages
 ```
 
-A live run against a real host: `node test/real/matrix.mjs "<url with token>" 1 --verbose`.
+Live run against a real host: `node test/real/matrix.mjs "<url with token>" 1 --verbose`.
 
-## Boundaries
+## Known limits
 
-Measured limits (multiline wrapping, IME behaviour, insertion boundaries) are listed in [docs/boundaries-and-implementation.md](docs/boundaries-and-implementation.md).
+Measured limits are listed in [docs/boundaries-and-implementation.md](docs/boundaries-and-implementation.md), including the full-width quote case on a new line.
 
 ## Sources and licenses
 
-MIT. Data and algorithms borrowed from other open-source projects are registered with commit and licence in [THIRD-PARTY.md](THIRD-PARTY.md).
-
-## 许可证
-
-MIT，见 [LICENSE](LICENSE)。
+MIT, see [LICENSE](LICENSE). Borrowed data and algorithms are registered with commit and licence in [THIRD-PARTY.md](THIRD-PARTY.md).
