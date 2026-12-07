@@ -82,3 +82,7 @@ npm run check:all  # 结构、重复、预算、文档、隐私、散文、提�
 ## 出处与许可
 
 MIT。借用自其它开源项目的数据与算法，逐条登记了提交号与许可证，见 [THIRD-PARTY.md](THIRD-PARTY.md)。
+
+## 许可证
+
+MIT，见 [LICENSE](LICENSE)。
