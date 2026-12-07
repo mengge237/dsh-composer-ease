@@ -1689,3 +1689,13 @@ ok('提示词变量：; 触发候选，接受后落成真实文本', async () =>
   assert.ok(list.every((x) => x.value.indexOf(';') < 0), '值里不许留触发符')
   assert.equal(await H.variableCandidates(mkEd('普通文本'), '普通文本'), null, '没有 ; 时不出候选')
 })
+
+ok('历史续写：草稿是过去某条指令的开头时，给出剩下那半句', () => {
+  const H = mod.__helpers__
+  H.rememberPrompt('先跑真机矩阵再决定要不要发版')
+  const tails = H.historyPrefixTails('先跑真机', 3)
+  assert.ok(tails.length >= 1, '应命中一条：' + JSON.stringify(tails))
+  assert.equal(tails[0].tail, '矩阵再决定要不要发版', '给的是剩下那半句：' + tails[0].tail)
+  assert.equal(H.historyPrefixTails('先跑', 3).length, 0, '不足 4 字不介入')
+  assert.equal(H.historyPrefixTails('完全不相干的开头', 3).length, 0, '对不上任何历史就不介入')
+})

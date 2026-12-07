@@ -1,0 +1,5 @@
+plugins: {}
+rules:
+  prh:
+    rulePaths:
+      - ./tools/textlint-banned.yml

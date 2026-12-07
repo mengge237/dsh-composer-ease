@@ -1,0 +1,20 @@
+version: 1
+rules:
+  - expected: 删除
+    patterns:
+      - 综上所述
+      - 总而言之
+      - 值得注意的是
+      - 不难发现
+      - 由此可见
+  - expected: 目的
+    patterns:
+      - 旨在
+      - 在当今
+      - 深入探讨
+  - expected: 简单
+    patterns:
+      - 优雅地
+      - 无缝
+      - 一站式
+      - 赋能

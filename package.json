@@ -46,7 +46,7 @@
     "sync:host": "node tools/sync-host.mjs",
     "check:host": "node tools/sync-host.mjs --check",
     "check:docs": "node tools/check-docs.mjs",
-    "check:all": "npm run check && npm run check:docs && npm run check:readme && npm run check:entry && npm run check:privacy && npm run check:prose && npm run lint:commit && npm run check:copies && npm run build -- --check && npm run check:real",
+    "check:all": "npm run check && npm run check:docs && npm run check:readme && npm run check:entry && npm run check:privacy && npm run check:prose && npm run lint:doc && npm run lint:commit && npm run check:copies && npm run build -- --check && npm run check:real",
     "record:demo": "node tools/record-demo.mjs",
     "check:copies": "node tools/copies.mjs --check",
     "sync:copies": "node tools/copies.mjs --sync",
@@ -58,7 +58,8 @@
     "test:real": "node tools/real-run.mjs",
     "check:entry": "node tools/check-entry-sync.mjs",
     "check:real": "node tools/check-real-stale.mjs",
-    "lint:commit": "node tools/lint-commit.mjs"
+    "lint:commit": "node tools/lint-commit.mjs",
+    "lint:doc": "textlint README.md README.zh.md docs/*.md"
   },
   "license": "MIT",
   "engines": {
@@ -82,6 +83,8 @@
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
-    "@commitlint/config-conventional": "^21.3.0"
+    "@commitlint/config-conventional": "^21.3.0",
+    "textlint": "^16.1.4",
+    "textlint-rule-prh": "^6.1.1"
   }
 }
