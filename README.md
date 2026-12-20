@@ -34,6 +34,10 @@ The desktop build has its own plugin manager and rejects `--profile desktop` in 
 | Accept | `Tab` or click | Enter remains the send key |
 | Dismiss | `Esc`, `Left` `Right` `Home` `End` | the arrow keys only move the caret |
 | Full-width input | `（` typed through an IME | stored as `(` |
+| History search | press `Ctrl+R` in the composer | type to filter history; `↑` `↓` or `Ctrl+R` again moves the highlight, `Enter` or `Tab` fills the draft, `Esc` cancels; yields when another input-history plugin already owns the key |
+| Prompt library | pick save-current-draft-as-prompt in the `/` menu | saved prompts show in the `/` menu (`提示词：<name>`), pick to insert; the same name overwrites |
+| After-turn hint | a turn ends and the composer is empty | greys the next step from history or the step-based suggestion; `Tab` accepts, `Esc` dismisses |
+| `@` mentions | type `@` | handed to the host official `@file` / `@session` menu; the plugin no longer layers its own candidates |
 
 Ranking order: the draft first, then the conversation, then the language table you have been accepting candidates from.
 
@@ -55,7 +59,7 @@ Settings, Plugins, then the row for this plugin. Nine controls:
 
 ## Data
 
-The browser half is plain DOM and does not touch the host editor's data model. The server half exposes two read-only loopback routes (`/dsh-composer-ease/words` and `/dsh-composer-ease/symbols`) behind a loopback trust fence, and writes nothing to disk.
+The browser half is plain DOM and does not touch the host editor's data model. The server half exposes two read-only loopback routes (`/dsh-composer-ease/words` and `/dsh-composer-ease/symbols`) behind a loopback trust fence, and writes nothing to disk. Prompt history (up to 50 entries) and the prompt library (up to 60 entries) live only in browser localStorage and are never reported.
 
 ## Feedback
 

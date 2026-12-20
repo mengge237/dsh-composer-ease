@@ -36,10 +36,9 @@ ok('「/」那组排到最上面：order 0，先于内置「指令」1 与「技
  // 内置两组分别是 1 与 2，所以插件必须 < 1 才会出现在最上面。
   const srcs = H.buildTriggerSources()
   const slash = srcs.find(s => s.trigger === '/')
-  const at = srcs.find(s => s.trigger === '@')
-  assert.ok(slash && at, '两个触发源都要注册')
+  assert.ok(slash, '「/」触发源要注册')
+  assert.equal(srcs.filter(s => s.trigger === '@').length, 0, '@ 归宿主官方 reference（@file / @session），插件不再注册')
   assert.equal(slash.order, 0, '/ 组 order 必须是 0（< 内置的 1）')
-  assert.ok(at.order > 0, '@ 组不该跟 / 抢第一位')
   assert.equal(typeof slash.candidates, 'function')
 })
 ok('严格配对开关：默认关，能写入也能读回', () => {

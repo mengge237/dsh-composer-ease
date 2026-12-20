@@ -262,8 +262,9 @@ await okAsync('候选类型预设：一行循环四态，/ 菜单不再被四个
  // 设置类搬去设置页后，"/" 只留「严格配对」一行（触发位是命令与技能的地盘）
   const slash = H6.buildTriggerSources().find((x) => x.trigger === '/')
   const rows = await slash.candidates({}, {})
-  assert.equal(rows.length, 1, '/ 菜单只该有严格配对一行：' + rows.map((r) => r.name).join(','))
-  assert.equal(rows[0].name, '严格配对', '唯一那行是严格配对')
+  assert.equal(rows.length, 2, '/ 菜单：严格配对 + 保存草稿为提示词：' + rows.map((r) => r.name).join(','))
+  assert.equal(rows[0].name, '严格配对', '第一行是严格配对')
+  assert.equal(rows[1].name, '保存草稿为提示词', '第二行是提示词库的保存入口')
   assert.ok(H6.settingsRows().length === 9, '设置页那一行要有九个开关（含行内建议、词典兜底与两个实验性默认关）')
 })
 
@@ -283,7 +284,7 @@ await okAsync('/ 菜单：错拼兜底 —— /compot 补出 compact，正常拼
 await okAsync('/ 菜单：三条设置行按 query 过滤（宿主那组消失时别只剩我们）', async () => {
   const H = mod.__helpers__
   const slash = H.buildTriggerSources().find((x) => x.trigger === '/');
-  assert.equal((await slash.candidates({}, {})).length, 1, '空 query 只剩严格配对一行');
+  assert.equal((await slash.candidates({}, {})).length, 2, '空 query：严格配对 + 保存草稿为提示词');
   const comp = await slash.candidates({}, { query: 'comp' });
   assert.equal(comp.filter((r) => r.name === '严格配对').length, 0, '打 /comp 时设置行让位：' + JSON.stringify(comp.map((r) => r.name)));
   const zh = await slash.candidates({}, { query: '严格' });
@@ -723,12 +724,12 @@ await okAsync("行首 '/' 让给原生命令：插件不拉候选、不弹层", 
   await tick()
 })
 
-await okAsync("'@' 仍走插件自己的补全（只有 '/' 让位）", async () => {
+await okAsync('@ 归宿主：官方 @file / @session 由宿主触发菜单提供，插件不拉候选也不弹层', async () => {
   const ed = mkEd('@rea')
   const before = fetchCalls.length
   input(ed)
-  assert.equal(fetchCalls.slice(before).filter((u) => u.indexOf('/words') >= 0).length, 1, '@ 仍要拉候选')
-  assert.match(fetchCalls.filter((u) => u.indexOf('/words') >= 0).pop(), /prefix=%40rea/, '要把 @rea 当 token 带上')
+  assert.equal(fetchCalls.slice(before).filter((u) => u.indexOf('/words') >= 0).length, 0, '@ 不该触发插件自己的候选请求')
+  assert.ok(!popupEl() || popupEl().style.display === 'none', '宿主 @ 菜单开着时插件弹层不许叠上去')
   await tick()
 })
 
@@ -1321,12 +1322,12 @@ await okAsync('基础·打 / 不触发插件候选（原生命令接手）', asy
   assert.equal(fetchCalls.length, before, '行首 / 交给 DSH 原生命令，插件不发请求')
 })
 
-await okAsync('基础·打 @ 触发候选请求', async () => {
+await okAsync('基础·打 @ 不触发插件候选（官方 @file / @session 归宿主）', async () => {
   const ed = mkEd('@')
   const before = fetchCalls.length
   input(ed, '@')
   await tick()
-  assert.ok(fetchCalls.length > before, '@ 应发一次候选请求')
+  assert.equal(fetchCalls.length, before, '@ 交给宿主触发菜单，插件不发请求')
 })
 
 // 弹层的 DOM 移除在假 DOM 里验不了（FakeEl 没有 remove()），Esc 的判定留在 client-smoke 的 keyAction 表里
@@ -1424,7 +1425,7 @@ ok('括号连带：`a(` 之后打 `(` 仍是只插一个（没被「补闭合」
   assert.equal(ed.value, 'a((', '实得：' + ed.value)
 })
 
-console.log(`\n${n} 项全过`)
+
 
 // 新增：warn 模式（默认）—— 不自动补闭引号，只标红提示未闭合
 ok('warn 模式：打引号只插一个，且未闭合时给输入框打标', () => {
@@ -1698,4 +1699,58 @@ ok('历史续写：草稿是过去某条指令的开头时，给出剩下那半�
   assert.equal(tails[0].tail, '矩阵再决定要不要发版', '给的是剩下那半句：' + tails[0].tail)
   assert.equal(H.historyPrefixTails('先跑', 3).length, 0, '不足 4 字不介入')
   assert.equal(H.historyPrefixTails('完全不相干的开头', 3).length, 0, '对不上任何历史就不介入')
+})
+
+ok('Ctrl+R 历史搜索：子串命中、新→旧、空查询给全部', () => {
+  const H = mod.__helpers__
+  H.rememberPrompt('修复登录接口的空指针')
+  H.rememberPrompt('跑一遍单测')
+  const all = H.histSearchItems('')
+  assert.ok(all.length >= 2, '空查询给全部历史')
+  const hit = H.histSearchItems('单测')
+  assert.equal(hit.length, 1, '子串命中一条：' + JSON.stringify(hit))
+  assert.equal(hit[0].t, '跑一遍单测')
+  assert.equal(H.histSearchItems('不存在的串zzzz').length, 0, '查不到就是空')
+})
+ok('Ctrl+R 历史搜索：别的输入历史插件已注册样式时让路', () => {
+  const H = mod.__helpers__
+  assert.equal(H.histSearchRivalPresent(), false, '干净页面上没别人占')
+  const st = documentFake.createElement('style')
+  st.id = '__dsh-composer-history-search-style__'
+  body.appendChild(st)
+  assert.equal(H.histSearchRivalPresent(), true, '检测到别的历史插件样式节点就让路')
+  body.children.pop()
+  assert.equal(H.histSearchRivalPresent(), false, '移除后恢复')
+})
+ok('回合结束的预测候选：从历史「下一步」或上一步之后的建议里取', () => {
+  const H = mod.__helpers__
+  H.rememberPrompt('abcdef 第一')
+  H.rememberPrompt('abcdef 第二')
+  const list = H.turnSuggestions()
+  assert.ok(Array.isArray(list) && list.length >= 1, '应给出候选：' + JSON.stringify(list))
+  assert.ok(list.indexOf('abcdef 第二') >= 0, '历史下一步排在里面')
+  assert.equal(new Set(list).size, list.length, '候选不重复')
+})
+ok('回合忙闲判据：data-chat-running / data-streaming / data-sending 任一在场算忙', () => {
+  const H = mod.__helpers__
+  assert.equal(H.turnIsBusy({ querySelector: () => null }), false, '都没有就算闲')
+  assert.equal(H.turnIsBusy({ querySelector: (s) => (s === '[data-streaming]' ? {} : null) }), true, '流式标记在场')
+  assert.equal(H.turnIsBusy({ querySelector: (s) => (s === '[data-chat-running]' ? {} : null) }), true, '运行标记在场')
+})
+console.log(`\n${n} 项全过`)
+
+ok('提示词库：存一条、同名覆盖、按查询过滤出 / 菜单行', () => {
+  const H = mod.__helpers__
+  const text1 = '帮我审一下这段代码，指出最可能的 bug'
+  const name = H.promptRemember(text1)
+  assert.ok(name.length > 0, '存下来的名字要有：' + name)
+  assert.equal(H.promptFind(name), text1, '按名取回原文')
+  const rows = H.promptRows('审一下')
+  assert.ok(rows.some((r) => r.name.indexOf('提示词：') === 0), '查询命中存过的提示词：' + JSON.stringify(rows.map((r) => r.name)))
+  assert.ok(!rows.some((r) => r.name === '保存草稿为提示词'), '查询非空时不带保存行')
+  const again = H.promptRemember(text1)
+  assert.equal(again, name, '同名还是同一个名字（覆盖而不是新增）')
+  assert.equal(H.promptRows('').filter((r) => r.name.indexOf('提示词：') === 0).length, 1, '同名只留一条')
+  assert.equal(H.promptDelete(name), true, '能删掉')
+  assert.equal(H.promptFind(name), '', '删后取不到')
 })
