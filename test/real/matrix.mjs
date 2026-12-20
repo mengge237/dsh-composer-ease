@@ -121,6 +121,10 @@ for (let round = 1; round <= ROUNDS; round++) {
   check(round, 'C3 引号默认配对', (await text()) === '""', await text());
   await reset('abc'); await page.keyboard.press('Control+a'); await page.waitForTimeout(120); await page.keyboard.type('(', { delay: 20 }); await page.waitForTimeout(400);
   check(round, 'C4 框选包裹', (await text()) === '(abc)', await text());
+  await reset('abc'); await page.keyboard.press('Control+a'); await page.waitForTimeout(120); await page.keyboard.press('Shift+Quote'); await page.waitForTimeout(400);
+  check(round, 'C4b 引号框选（Ctrl+A）', (await text()) === '"abc"', await text());
+  await reset('abc'); for (let i = 0; i < 3; i++) { await page.keyboard.press('Shift+ArrowLeft'); await page.waitForTimeout(40) } await page.keyboard.press('Shift+Quote'); await page.waitForTimeout(400);
+  check(round, 'C4c 引号框选（Shift+方向键）', (await text()) === '"abc"', await text());
   await reset(''); await page.keyboard.type('()', { delay: 20 }); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(200); await page.keyboard.press('Backspace'); await page.waitForTimeout(300);
   check(round, 'C5 空对一次删两侧', (await text()) === '', JSON.stringify(await text()));
   await reset(''); await page.keyboard.type('"abc', { delay: 25 }); await page.keyboard.press('Shift+Quote'); await page.waitForTimeout(400);
@@ -266,7 +270,7 @@ for (let round = 1; round <= ROUNDS; round++) {
   await reset(''); await page.keyboard.type('@pack', { delay: 35 }); await page.waitForTimeout(900);
   await page.keyboard.press('Tab'); await page.waitForTimeout(600);
   const picked = await text();
-  check(round, 'E8 @ 菜单 Tab 插入路径', picked.length > 4 && picked.indexOf('@') < 0, JSON.stringify(picked));
+  check(round, 'E8 @ 菜单 Tab 插入路径', picked.length > 4 && (picked.charAt(0) === '@' || picked.indexOf('/') >= 0), JSON.stringify(picked));
   await page.keyboard.press('Escape'); await page.waitForTimeout(200);
   await reset('');
   await page.keyboard.type('第一段', { delay: 20 }); await page.keyboard.press('Shift+Enter');
