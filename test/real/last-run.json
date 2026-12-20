@@ -1,10 +1,10 @@
 {
-  "ranAt": "2026-11-03T15:00:09.645Z",
-  "packageVersion": "0.9.70",
+  "ranAt": "2026-12-20T16:17:04.913Z",
+  "packageVersion": "1.1.0",
   "baseUrlHost": "http://127.0.0.1:3081/?token=***",
   "rounds": 1,
-  "total": 49,
-  "passed": 49,
+  "total": 57,
+  "passed": 57,
   "failedCount": 0,
   "failed": []
 }
