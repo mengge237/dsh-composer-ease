@@ -1,3 +1,8 @@
+- **1.1.1**（2026-12-21，`fab9c13`）：**修两个框选回归：粘贴的带引号句子框不住、换行后的句子框不住**
+  ① 引号同时登记在 PAIRS 与 CLOSERS 里：有选区时 keyAction 先被「越过闭符」那条抢走，按引号就变成插一个字符替换选区。改为有选区时 PAIRS / SURROUND_ONLY 一律走 pairopen（框选）；__nextIsCloser 只在无选区时算。
+  ② 偏移口径混用：caretOffset / pointAtOffset 按 innerText 数换行（<br> 与块尾各算一位），textOf / textBeforeCaret 只数文本节点 → 换行后差 N 位，配对落点与框选位置错位。统一成「只数文本节点」：pointAtOffset 跳过换行位，caretOffset 用 flatIndexOf 折算回文本口径。
+  ③ 真机矩阵 59 → 61 条：新增 C4d（粘贴 `"你好"` → Ctrl+A + `"` → `""你好""`）与 C4e（换行后 `"def"` → Shift+Home + `"` → `abc""def""`），61/61 通过；冒烟补 keyAction「有选区 + 引号 → pairopen」。
+
 - **1.1.0**（2026-12-16，`b31bde4`）：**补齐输入框外围：Ctrl+R 历史搜索、回完自动建议、提示词库，@ 让位给宿主官方引用**
   ① Ctrl+R 历史反向搜索浮层：输入即筛，↑/↓ 或再按 Ctrl+R 翻匹配，Enter/Tab 填回草稿，Esc 取消。已有输入历史插件（dsh-composer-history / dsh-prompt-history）的样式节点在场时让路。
   ② 回合结束（data-chat-running / data-streaming / data-sending 由有到无）且输入框为空时，把历史「下一步」或上一步之后的建议贴成行内灰字，Tab 接受、Esc 收起。
