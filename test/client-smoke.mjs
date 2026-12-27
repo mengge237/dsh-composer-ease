@@ -91,6 +91,7 @@ ok('keyAction：Ctrl+Space=complete / 弹层开时只有 Tab=accept / 回车一�
   assert.equal(H.keyAction({ key: 'Escape' }), 'dismiss')
   assert.equal(H.keyAction({ key: '(' }), 'pairopen')
   assert.equal(H.keyAction({ key: ')' }), 'pairclose')
+  assert.equal(H.keyAction({ key: '"', __collapsedFalse: true, __nextIsCloser: true }), 'pairopen', '有选区时引号走框选，不被「越过闭符」那条抢走')
 })
 ok('docWords：草稿里出现过的标识符按前缀补（VSCode word based suggestions 口径）', () => {
   const text = '把 inputValue 传给 inputHandler，inputValue 再读一次'
