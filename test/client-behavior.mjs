@@ -1316,6 +1316,7 @@ mod.__helpers__.setQuoteMode('warn')
 // ── 基础用法补测（的一次反馈）──────────
 await okAsync('基础·打 / 不触发插件候选（原生命令接手）', async () => {
   const ed = mkEd('/')
+  await new Promise((r) => setTimeout(r, 60))
   const before = fetchCalls.length
   input(ed, '/')
   await tick()
@@ -1324,6 +1325,7 @@ await okAsync('基础·打 / 不触发插件候选（原生命令接手）', asy
 
 await okAsync('基础·打 @ 不触发插件候选（官方 @file / @session 归宿主）', async () => {
   const ed = mkEd('@')
+  await new Promise((r) => setTimeout(r, 60))
   const before = fetchCalls.length
   input(ed, '@')
   await tick()
