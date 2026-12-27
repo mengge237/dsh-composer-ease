@@ -26,4 +26,4 @@ jobs:
           npm --version
       - run: npm install --ignore-scripts
       - run: npm run check:all
-      - run: npm publish --provenance --access public
+      - run: npm publish --provenance --access public --tag latest
