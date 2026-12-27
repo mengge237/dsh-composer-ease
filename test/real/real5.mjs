@@ -81,7 +81,7 @@ async function scene(name, expect, expectCaret, fn) {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}\n      期望 ${JSON.stringify(expect)} caret=${expectCaret} ｜ 实得 ${JSON.stringify(s.text)} caret=${s.caret}`)
 }
 
-// 1 空框打半角引号：warn 模式（0.9.23 起的默认）不补对，只插一个
+// 1 空框打半角引号：warn 模式（0.1.42 起的默认）不补对，只插一个
 await scene('1 空框打 "', '"', 1, async () => {
   await page.keyboard.press('Shift+Quote')
 })
