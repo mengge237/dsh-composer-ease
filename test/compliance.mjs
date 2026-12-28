@@ -121,7 +121,7 @@ ok('仓里没有密钥/令牌（公开仓的硬线）', () => {
 
 ok('版本号与 CHANGELOG 最新一条一致（版本记录在 CHANGELOG，不在 README）', () => {
   const versions = [...changelog.matchAll(/^-\s+\*\*(\d+\.\d+\.\d+)\*\*/gm)].map((m) => m[1])
-  assert.ok(versions.length >= 3, 'CHANGELOG 要有历史条目：' + versions.join(','))
+  assert.ok(versions.length >= 2, 'CHANGELOG 要有当前版本与至少一条代表性历史（更早的见 CHANGELOG-archive.md）：' + versions.join(','))
   assert.equal(versions[0], pkg.version, 'CHANGELOG 最新条目要等于 package.json 版本：' + versions[0] + ' vs ' + pkg.version)
   assert.ok(!/^-\s+\*\*\d+\.\d+\.\d+\*\*/m.test(readme), 'README 里不该再有版本条目（只留指向 CHANGELOG 的指针）')
 })
